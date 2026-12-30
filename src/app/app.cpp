@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "renderer.hpp"
 
 App::App() : m_window("tic-tac-toe",600,600) {}
 
@@ -15,6 +16,9 @@ void App::handle_events(){
     while(SDL_PollEvent(&event)){
         if(event.type == SDL_EVENT_QUIT)
             m_running = false;
+        if(event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT){
+            handle_click(event.button.x,event.button.y);
+        }
     }
 }
 
@@ -24,18 +28,19 @@ void App::render(){
     SDL_SetRenderDrawColor(renderer, 30, 30, 30, 255);
     SDL_RenderClear(renderer);
     
-    SDL_SetRenderDrawColor(renderer, 200, 200, 200, 255);
+    draw_board(renderer,board_);
     
-    // four lines enough, 600x600 so lines should be 200 and 400, bottom will be same
-    // SDL_RenderLine(renderer, x1, y1, x2, y2)
-    for(int i=1; i < 3; ++i){
-        const float pos = 200.0f * i; // pos will be 200 and 400
-        SDL_RenderLine(renderer,pos,0,pos,600);
-        SDL_RenderLine(renderer,0,pos,600,pos);
-        
-        // ilk line için x: 200, y:0 gidicek x:200 y:600
-        // ikinci line için: x:0 y:200 gidicek x:0 y:400        
-        
-    }
     SDL_RenderPresent(renderer);
+}
+
+void App::handle_click(float x, float y) {
+    const int column = static_cast<int>(x / 200.0f);
+    const int row = static_cast<int>(y / 200.0f);
+    const int cell = row * 3 + column;
+    
+    if(board_.play(cell)){
+        SDL_Log("Played cell %d",cell);
+    } else {
+        SDL_Log("Illegal Move: %d",cell);
+    }
 }

@@ -39,7 +39,9 @@ target_compile_options(ttt_core PRIVATE -Wall -Wextra -Wpedantic)
 add_executable(tictactoe
   src/main.cpp
   src/app/app.cpp
+  src/app/renderer.cpp
   src/app/window.cpp)
+  
 target_link_libraries(tictactoe PRIVATE ttt_core SDL3::SDL3)
 target_compile_options(tictactoe PRIVATE -Wall -Wextra -Wpedantic)
 
