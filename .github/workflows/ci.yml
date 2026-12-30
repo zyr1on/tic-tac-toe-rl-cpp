@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  windows-ucrt64:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+
+      - name: Configure
+        run: cmake --preset release -DTTT_FETCH_SDL3=ON
+
+      - name: Build
+        run: cmake --build --preset release
+
+      - name: Package
+        run: |
+          mkdir dist
+          cp build/release/bin/tictactoe.exe dist/
+          ldd build/release/bin/tictactoe.exe | awk '$3 ~ /^\/ucrt64\// {print $3}' | xargs -r cp -t dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tictactoe-windows-x64
+          path: dist/
