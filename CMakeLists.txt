@@ -28,14 +28,23 @@ else()
   FetchContent_MakeAvailable(SDL3)
 endif()
 
-# Application
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
+# Core logic (no SDL)
+add_library(ttt_core STATIC src/core/board.cpp)
+target_include_directories(ttt_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_options(ttt_core PRIVATE -Wall -Wextra -Wpedantic)
+
+# Application
 add_executable(tictactoe
   src/main.cpp
   src/app/app.cpp
   src/app/window.cpp)
-
-target_include_directories(tictactoe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(tictactoe PRIVATE SDL3::SDL3)
+target_link_libraries(tictactoe PRIVATE ttt_core SDL3::SDL3)
 target_compile_options(tictactoe PRIVATE -Wall -Wextra -Wpedantic)
+
+# Tests
+enable_testing()
+add_executable(board_test tests/board_test.cpp)
+target_link_libraries(board_test PRIVATE ttt_core)
+add_test(NAME board_test COMMAND board_test)

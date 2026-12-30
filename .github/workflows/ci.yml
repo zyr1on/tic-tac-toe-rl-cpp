@@ -28,6 +28,9 @@ jobs:
 
       - name: Build
         run: cmake --build --preset release
+        
+      - name: Test
+        run: ctest --test-dir build/release --output-on-failure
 
       - name: Package
         run: |
@@ -58,3 +61,6 @@ jobs:
 
       - name: Build
         run: cmake --build --preset release
+        
+      - name: Test
+        run: ctest --test-dir build/release --output-on-failure
